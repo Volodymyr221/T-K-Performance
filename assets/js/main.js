@@ -24,14 +24,12 @@
        `call_click`        — клік по номеру телефону
        `enquiry_whatsapp`  — заявку відправлено у WhatsApp
 
-     🔴 Поки людина не натиснула «Прийняти» — не кладемо НІЧОГО.
-     Інакше подія пролежала б у масиві, а GTM, завантажившись після
-     згоди, програв би чергу — і дія, зроблена ДО того, як людину
-     спитали, порахувалась би як конверсія. */
-  var ccOk = false;
-
+     Події кладемо ЗАВЖДИ, не чекаючи згоди. Так можна саме тому,
+     що тег у <head> стартує з Consent Mode у стані `denied`: до
+     «Прийняти» подія нічого не пише на пристрій і йде знеособленим
+     пінгом. Рішення, що з неї робити, лишається за Consent Mode,
+     а не за цим рядком коду. */
   function track(name, data) {
-    if (!ccOk) return;
     window.dataLayer = window.dataLayer || [];
     var ev = { event: name }, k;
     if (data) for (k in data) if (Object.prototype.hasOwnProperty.call(data, k)) ev[k] = data[k];
@@ -952,13 +950,18 @@
     return api;
   })();
 
-  /* ── 12. Згода на куки і рекламні теги ─────────────────
-     🔴 Жоден тег НЕ потрапляє на сторінку, поки людина не натисне
-     «Прийняти». Не «завантажується і мовчить» — його фізично немає
-     в документі. Інакше весь банер був би декорацією, а на ньому
-     написано «Nothing loads until you choose».
+  /* ── 12. Згода на куки ─────────────────────────────────
+     Два рекламні теги, і поводяться вони ПО-РІЗНОМУ — бо вміють
+     різне:
 
-     Тегів тут два: піксель OpenAI і Google tag для Google Ads.
+     • Google tag стоїть у <head> і вантажиться одразу, інакше
+       Google Ads його не бачить. Згоду він розуміє сам: стартує в
+       режимі `denied` (нічого не пише на пристрій), а тут отримує
+       `update` на granted. Це Consent Mode v2.
+
+     • Піксель OpenAI Consent Mode не вміє зовсім. Тому для нього
+       лишається старе правило: його фізично немає в документі,
+       поки людина не натисне «Прийняти».
 
      Вибір зберігаємо в localStorage. У приватному вікні звернення
      до нього кидає виняток, тому кожен доступ у try/catch: там
@@ -981,38 +984,20 @@
     function loadTags() {
       if (loaded) return;
       loaded = true;
-      loadGoogle();
       loadPixel();
     }
 
-    /* ── Google tag (Google Ads) ──────────────────────────
-       Контейнер GTM. Сам сайт конверсій НЕ налаштовує: він лише
-       кладе події в `dataLayer` (див. розділ 0), а що з них робити,
-       вирішують тригери всередині GTM.
-
-       🪤 `gtag('consent', ...)` має піти в чергу ДО того, як почне
-       вантажитись gtm.js, інакше контейнер стартує без сигналу згоди.
-       Тут ми доходимо сюди тільки після «Прийняти», тому одразу
-       ставимо `granted`. */
-    function loadGoogle() {
-      var gid = CFG.gtmId;
-      if (!gid) return;
-
-      window.dataLayer = window.dataLayer || [];
-      var gtag = function () { window.dataLayer.push(arguments); };
-
-      gtag("consent", "default", {
-        ad_storage: "granted",
-        ad_user_data: "granted",
-        ad_personalization: "granted",
-        analytics_storage: "granted"
+    /* Переказує рішення людини в Google tag. Тег уже на сторінці і
+       чекає саме на це: до `update` він у стані `denied`. */
+    function tellGoogle(granted) {
+      var g = window.gtag;
+      if (typeof g !== "function") return;
+      var v = granted ? "granted" : "denied";
+      g("consent", "update", {
+        ad_storage: v, ad_user_data: v,
+        ad_personalization: v, analytics_storage: v
       });
-      gtag("js", new Date());
-
-      var g = document.createElement("script");
-      g.async = true;
-      g.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(gid);
-      document.head.appendChild(g);
+      g("set", "ads_data_redaction", !granted);
     }
 
     /* ── Піксель OpenAI ───────────────────────────────────── */
@@ -1047,27 +1032,34 @@
     function show() { box.hidden = false; }
 
     var choice = read();
-    if (choice === "yes") { ccOk = true; loadTags(); }
-    else if (choice !== "no") show();
+    /* 🪤 `default` у <head> уже прочитав localStorage, тому для
+       «yes» ДУБЛЮВАТИ update не треба — але й не шкідливо, а от
+       для «no» він потрібен: wait_for_update інакше тримає пінг
+       усі 500 мс намарно. */
+    if (choice === "yes") { tellGoogle(true); loadTags(); }
+    else if (choice === "no") tellGoogle(false);
+    else show();
 
     var ok = $("#cc-ok"), no = $("#cc-no"), reopen = $("#cc-open");
 
     if (ok) ok.addEventListener("click", function () {
-      write("yes"); hide(); ccOk = true; loadTags();
+      write("yes"); hide(); tellGoogle(true); loadTags();
     });
 
     if (no) no.addEventListener("click", function () {
-      write("no"); hide(); ccOk = false;
-      /* Якщо теги вже встигли завантажитись у цьому візиті, прибрати
-         їх з памʼяті сторінки неможливо — перезавантажуємо. Інакше
-         «Відмовитись» була б кнопкою, яка нічого не робить. */
+      write("no"); hide(); tellGoogle(false);
+      /* Google tag згоду відкликає сам — Consent Mode для цього й
+         потрібен. А от піксель OpenAI, якщо встиг завантажитись у
+         цьому візиті, прибрати з памʼяті сторінки неможливо:
+         перезавантажуємо. Інакше «Відмовитись» була б кнопкою, яка
+         нічого не робить. */
       if (loaded) location.reload();
     });
 
     /* Відкликати згоду мусить бути так само легко, як її дати —
        тому кнопка стоїть у підвалі, а не схована десь у тексті. */
     if (reopen) reopen.addEventListener("click", function () {
-      forget(); show(); ccOk = false;
+      forget(); show(); tellGoogle(false);
       if (ok) ok.focus();
     });
   })();

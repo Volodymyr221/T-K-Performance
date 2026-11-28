@@ -32,6 +32,47 @@
 <link rel="preload" as="image" href="assets/img/logo.webp" type="image/webp">
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/style.css">
+
+<!-- ══ GOOGLE TAG (Google Ads) ══
+     Стоїть у <head> і вантажиться одразу — інакше Google Ads не
+     бачить тег і не дає ввімкнути відстеження конверсій.
+
+     🔴 АЛЕ НЕ «ПРОСТО ВСТАВЛЕНИЙ». Перед ним іде Consent Mode v2 —
+     це ДРУГА вимога самого Google для Британії та ЄЕЗ, не наша
+     вигадка. Поки людина не натиснула «Прийняти»:
+       • жоден cookie НЕ пишеться на пристрій (цього вимагає PECR);
+       • рекламні ідентифікатори з кліку вирізаються (ads_data_redaction);
+       • назовні йдуть лише знеособлені пінги без зберігання.
+     Після «Прийняти» розділ 12 у main.js робить consent → update.
+
+     🪤 Ці рядки МУСЯТЬ стояти ВИЩЕ за gtm.js. Нижче — і контейнер
+     стартує без сигналу згоди, тобто Consent Mode не діє взагалі.
+
+     🪤 wait_for_update: контейнер чекає 500 мс на рішення людини,
+     перш ніж щось надсилати. Без цього він устигає відправити пінг
+     до того, як відвідувач, що вже погоджувався раніше, отримає
+     свій «granted» з localStorage. -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+
+  (function () {
+    var yes = false;
+    try { yes = localStorage.getItem("tk-cc") === "yes"; } catch (e) {}
+    var v = yes ? "granted" : "denied";
+    gtag("consent", "default", {
+      ad_storage: v, ad_user_data: v, ad_personalization: v,
+      analytics_storage: v, wait_for_update: 500
+    });
+    gtag("set", "ads_data_redaction", !yes);
+    /* Зберігає gclid у адресі при переходах — без цього конверсія
+       не звʼязується з кліком по оголошенню. */
+    gtag("set", "url_passthrough", true);
+  })();
+
+  gtag("js", new Date());
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WXMP2L8M"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="a11y.skip">Skip to content</a>
@@ -50,7 +91,7 @@
      aria-label="Cookies on this site" hidden>
   <div class="wrap cc__in">
     <p class="cc__txt" data-i18n="cc.text">
-      We use cookies to measure our advertising. Nothing loads until you choose.
+      We use cookies to measure our advertising. Nothing is stored until you choose.
     </p>
     <div class="cc__act">
       <button class="cc__btn" type="button" id="cc-ok" data-i18n="cc.ok">Accept</button>
