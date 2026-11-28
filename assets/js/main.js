@@ -14,6 +14,45 @@
   var $  = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  /* ── 0. Події для Google Ads ───────────────────────────
+     Кладемо подію в `dataLayer`; звідти її забирає контейнер GTM
+     і перетворює на конверсію. Сайт НЕ знає ідентифікаторів
+     конверсій — він лише називає дію. Що з неї робити, вирішує
+     GTM, і міняти це можна без правок коду.
+
+     Назви подій (їх і треба вказати тригерами в GTM):
+       `call_click`        — клік по номеру телефону
+       `enquiry_whatsapp`  — заявку відправлено у WhatsApp
+
+     🔴 Поки людина не натиснула «Прийняти» — не кладемо НІЧОГО.
+     Інакше подія пролежала б у масиві, а GTM, завантажившись після
+     згоди, програв би чергу — і дія, зроблена ДО того, як людину
+     спитали, порахувалась би як конверсія. */
+  var ccOk = false;
+
+  function track(name, data) {
+    if (!ccOk) return;
+    window.dataLayer = window.dataLayer || [];
+    var ev = { event: name }, k;
+    if (data) for (k in data) if (Object.prototype.hasOwnProperty.call(data, k)) ev[k] = data[k];
+    window.dataLayer.push(ev);
+  }
+
+  /* Клік по номеру — головна конверсія для СТО: людина не заповнює
+     форму, вона просто дзвонить. Один слухач на документі ловить усі
+     чотири посилання (шапка, герой, контакти, підвал) і переживе
+     появу нових. `closest` не беремо — решта файлу тримається ES5. */
+  document.addEventListener("click", function (e) {
+    var n = e.target;
+    while (n && n !== document) {
+      if (n.tagName === "A" && String(n.getAttribute("href") || "").indexOf("tel:") === 0) {
+        track("call_click");
+        return;
+      }
+      n = n.parentNode;
+    }
+  });
+
   /* ── 1. Мова ───────────────────────────────────────────── */
 
   /* Чотири мови. CODE — підпис на пігулці в шапці.
@@ -437,6 +476,10 @@
 
     /* Посилання і повідомлення ставимо ДО відкриття: нижче можливий
        перехід тим самим вікном, після нього код уже не виконається. */
+    /* Подія ДО відкриття вікна: нижче можливий перехід тим самим
+       вікном, після нього код уже не виконається. */
+    track("enquiry_whatsapp");
+
     var link = $("#f-wa-link"), box = $("#f-wa");
     if (link) link.setAttribute("href", href);
     if (box) box.hidden = false;
@@ -909,10 +952,13 @@
     return api;
   })();
 
-  /* ── 12. Згода на куки і рекламний піксель ─────────────
-     🔴 Піксель НЕ потрапляє на сторінку, поки людина не натисне
+  /* ── 12. Згода на куки і рекламні теги ─────────────────
+     🔴 Жоден тег НЕ потрапляє на сторінку, поки людина не натисне
      «Прийняти». Не «завантажується і мовчить» — його фізично немає
-     в документі. Інакше весь банер був би декорацією.
+     в документі. Інакше весь банер був би декорацією, а на ньому
+     написано «Nothing loads until you choose».
+
+     Тегів тут два: піксель OpenAI і Google tag для Google Ads.
 
      Вибір зберігаємо в localStorage. У приватному вікні звернення
      до нього кидає виняток, тому кожен доступ у try/catch: там
@@ -926,16 +972,51 @@
     function write(v) { try { localStorage.setItem(KEY, v); }    catch (e) {} }
     function forget() { try { localStorage.removeItem(KEY); }    catch (e) {} }
 
-    /* Сюди піде завантажувач зі сторінки налаштування джерела даних.
-       🔴 ПОКИ ПОРОЖНЬО — коду пікселя ще немає. Коли зʼявиться, він
-       вставляється САМЕ тут і більше ніде: це єдине місце, куди
-       дотягується згода. Вставляти його в <head>, як радить
-       інструкція платформи, НЕ МОЖНА — звідти він спрацює до того,
-       як людину щось спитали. */
+    /* 🔴 ЄДИНЕ МІСЦЕ, куди дотягується згода. Будь-який новий
+       рекламний чи аналітичний тег вставляється САМЕ ТУТ і більше
+       ніде. Вставляти його в <head>, як радять інструкції Google і
+       OpenAI, НЕ МОЖНА — звідти він спрацює до того, як людину
+       щось спитали. */
     var loaded = false;
-    function loadPixel() {
+    function loadTags() {
       if (loaded) return;
       loaded = true;
+      loadGoogle();
+      loadPixel();
+    }
+
+    /* ── Google tag (Google Ads) ──────────────────────────
+       Контейнер GTM. Сам сайт конверсій НЕ налаштовує: він лише
+       кладе події в `dataLayer` (див. розділ 0), а що з них робити,
+       вирішують тригери всередині GTM.
+
+       🪤 `gtag('consent', ...)` має піти в чергу ДО того, як почне
+       вантажитись gtm.js, інакше контейнер стартує без сигналу згоди.
+       Тут ми доходимо сюди тільки після «Прийняти», тому одразу
+       ставимо `granted`. */
+    function loadGoogle() {
+      var gid = CFG.gtmId;
+      if (!gid) return;
+
+      window.dataLayer = window.dataLayer || [];
+      var gtag = function () { window.dataLayer.push(arguments); };
+
+      gtag("consent", "default", {
+        ad_storage: "granted",
+        ad_user_data: "granted",
+        ad_personalization: "granted",
+        analytics_storage: "granted"
+      });
+      gtag("js", new Date());
+
+      var g = document.createElement("script");
+      g.async = true;
+      g.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(gid);
+      document.head.appendChild(g);
+    }
+
+    /* ── Піксель OpenAI ───────────────────────────────────── */
+    function loadPixel() {
       var pid = CFG.pixelId;
       if (!pid) return;
 
@@ -966,19 +1047,19 @@
     function show() { box.hidden = false; }
 
     var choice = read();
-    if (choice === "yes") loadPixel();
+    if (choice === "yes") { ccOk = true; loadTags(); }
     else if (choice !== "no") show();
 
     var ok = $("#cc-ok"), no = $("#cc-no"), reopen = $("#cc-open");
 
     if (ok) ok.addEventListener("click", function () {
-      write("yes"); hide(); loadPixel();
+      write("yes"); hide(); ccOk = true; loadTags();
     });
 
     if (no) no.addEventListener("click", function () {
-      write("no"); hide();
-      /* Якщо піксель уже встиг завантажитись у цьому візиті, прибрати
-         його з памʼяті сторінки неможливо — перезавантажуємо. Інакше
+      write("no"); hide(); ccOk = false;
+      /* Якщо теги вже встигли завантажитись у цьому візиті, прибрати
+         їх з памʼяті сторінки неможливо — перезавантажуємо. Інакше
          «Відмовитись» була б кнопкою, яка нічого не робить. */
       if (loaded) location.reload();
     });
@@ -986,7 +1067,7 @@
     /* Відкликати згоду мусить бути так само легко, як її дати —
        тому кнопка стоїть у підвалі, а не схована десь у тексті. */
     if (reopen) reopen.addEventListener("click", function () {
-      forget(); show();
+      forget(); show(); ccOk = false;
       if (ok) ok.focus();
     });
   })();
