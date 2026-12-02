@@ -29,11 +29,26 @@
      «Прийняти» подія нічого не пише на пристрій і йде знеособленим
      пінгом. Рішення, що з неї робити, лишається за Consent Mode,
      а не за цим рядком коду. */
+  /* Які з наших дій Google Ads має рахувати конверсіями.
+     Поки дія-конверсія одна («Контакт»), тому обидві шлють ту саму
+     мітку. Зʼявиться окрема під дзвінки — цей список розійдеться
+     на два, а решта коду не зміниться. */
+  var ADS_CONTACT = ["call_click", "enquiry_whatsapp"];
+
   function track(name, data) {
     window.dataLayer = window.dataLayer || [];
     var ev = { event: name }, k;
     if (data) for (k in data) if (Object.prototype.hasOwnProperty.call(data, k)) ev[k] = data[k];
     window.dataLayer.push(ev);
+
+    /* 🪤 `gtag` оголошено в <head>, а цей файл підключається в кінці
+       <body> — тож на момент кліку функція вже є. Перевірка все одно
+       потрібна: якщо блок у <head> колись виріжуть, сайт має просто
+       перестати рахувати конверсії, а не падати на кожному кліку. */
+    var to = (CFG.ads || {}).contact;
+    if (to && typeof window.gtag === "function" && ADS_CONTACT.indexOf(name) > -1) {
+      window.gtag("event", "conversion", { send_to: to });
+    }
   }
 
   /* Клік по номеру — головна конверсія для СТО: людина не заповнює
