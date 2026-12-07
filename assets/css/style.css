@@ -1077,11 +1077,7 @@ body.nav-open{ overflow:hidden }
 .hours tr.is-today td{ color:var(--txt); font-weight:600 }
 
 .find__map{ min-height:340px }
-/* Дві карти — по одній на філію. Кожна вдвічі нижча, разом вони
-   займають ту саму висоту, що раніше одна. */
-.find__map--two{ display:grid; grid-template-rows:1fr 1fr; gap:16px }
-.find__map--two .map-load,
-.find__map--two iframe{ min-height:200px }
+/* Підпис під кнопкою називає обидві філії, тому міста виділені. */
 .map-load small b{ color:var(--txt-2) }
 .map-load, .find__map iframe{
   width:100%; height:100%; min-height:340px;

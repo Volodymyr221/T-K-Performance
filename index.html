@@ -935,19 +935,28 @@
                target="_blank" rel="noopener" data-i18n="fu.dir">Get directions</a>
           </div>
       </div>
-      <!-- 🔑 Адреса для карти живе в `data-q`, а не в main.js. Раніше
-           вона була вшита у скрипт — тобто в ДВОХ місцях разом із
-           розміткою, і при переїзді одне з них лишилось би старим. -->
-      <div class="find__map find__map--two reveal" data-d="1">
-        <button class="map-load" type="button" data-q="12 Arun Business Park, Bognor Regis, PO22 9SX">
+      <!-- 🔑 ОДНА карта на дві точки, а не дві карти.
+
+           🪤 Звичайний embed (`?q=адреса`) вміє рівно ОДИН маркер —
+           саме тому тут спершу стояло дві карти. Два маркери в
+           безключовому вбудовуванні дає лише форма маршруту
+           `saddr`/`daddr`: Google сам знаходить обидві адреси,
+           ставить по маркеру і з'єднує їх лінією.
+
+           Через це карта показує і трасу між філіями. Для навігації
+           вона все одно не потрібна: міста за 190 км, і на масштабі,
+           де видно обидва, вулиці не прочитати. Навігацію беруть на
+           себе дві кнопки «Get directions» вище, кожна на свою точку.
+           Ця карта відповідає на інше питання — «де ви взагалі є».
+
+           Адреса лежить у `data-src` цілим посиланням: поміняти
+           постачальника карт = переписати один атрибут, JS не
+           чіпати. -->
+      <div class="find__map reveal" data-d="1">
+        <button class="map-load" type="button" data-src="https://maps.google.com/maps?saddr=12%20Arun%20Business%20Park%2C%20Bognor%20Regis%20PO22%209SX&amp;daddr=525%20Stapleton%20Road%2C%20Bristol%20BS5%206PE&amp;output=embed">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7m0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5"/></svg>
           <span data-i18n="fu.map">Show map</span>
-          <small><b>Bognor Regis</b> · <span data-i18n="fu.mapnote">Loads from Google Maps</span></small>
-        </button>
-        <button class="map-load" type="button" data-q="525 Stapleton Road, Bristol, BS5 6PE">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7m0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5"/></svg>
-          <span data-i18n="fu.map">Show map</span>
-          <small><b>Bristol</b> · <span data-i18n="fu.mapnote">Loads from Google Maps</span></small>
+          <small><b>Bognor Regis</b> · <b>Bristol</b> · <span data-i18n="fu.mapnote">Loads from Google Maps</span></small>
         </button>
       </div>
       <div class="find__blk find__blk--hrs">

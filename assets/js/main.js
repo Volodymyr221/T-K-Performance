@@ -362,22 +362,28 @@
   }
   paintDates();
 
-  /* ── 5. Карти вантажаться тільки на клік ───────────────
-     Кнопок стільки, скільки філій. Адресу бере з `data-q` у
-     розмітці — раніше вона була вшита сюди, тобто жила у двох
-     місцях одночасно, і при переїзді одне з них лишилось би старим.
+  /* ── 5. Карта вантажиться тільки на клік ───────────────
+     Готове посилання лежить у `data-src` у розмітці; тут лише
+     підміна кнопки на кадр. Адреси в цьому файлі більше немає
+     взагалі — раніше вона жила і тут, і в блоці адрес, тобто при
+     переїзді одне з двох місць лишилось би старим.
 
      🔴 Карта не вантажиться сама: це сторонній кадр від Google, він
      тягне куки. Банер згоди його не покриває саме тому, що людина
-     натискає свідомо. */
+     натискає свідомо.
+
+     🪤 Беремо тільки посилання на сам Google Maps. `data-src`
+     лежить у нашій же розмітці, але одного дня туди вставлять
+     «просто подивитись» щось стороннє — і ми мовчки відкриємо
+     чужий кадр усередині сторінки. */
   $$(".map-load").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      var q = btn.getAttribute("data-q");
-      if (!q) return;
+      var src = btn.getAttribute("data-src") || "";
+      if (!/^https:\/\/(www\.|maps\.)?google\.com\//.test(src)) return;
       var f = document.createElement("iframe");
-      f.src = "https://www.google.com/maps?q=" + encodeURIComponent(q) + "&output=embed";
+      f.src = src;
       f.loading = "lazy";
-      f.title = "T&K Performance on the map - " + q;
+      f.title = "T&K Performance - Bognor Regis and Bristol on the map";
       f.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
       f.style.border = "0";
       btn.replaceWith(f);
