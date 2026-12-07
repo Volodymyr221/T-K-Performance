@@ -1041,6 +1041,14 @@ body.nav-open{ overflow:hidden }
 }
 .find__blk address{ font-style:normal; font-size:1.06rem; line-height:1.75; margin-bottom:18px }
 
+/* ── Дві філії в одному блоці адрес ──────────────────────
+   Розділяє їх лінія, а не просто відступ: два списки по чотири
+   рядки без межі читаються як один довгий, і людина не помічає,
+   що це різні міста. */
+.branch + .branch{ margin-top:24px; padding-top:24px; border-top:1px solid var(--line) }
+.branch__c{ font-weight:700; font-size:1.05rem; letter-spacing:-.01em; margin-bottom:6px }
+.branch address{ margin-bottom:14px }
+
 .big-link{
   font-size:1.16rem; font-weight:700; text-decoration:none;
   font-variation-settings:"wdth" 104;
@@ -1069,6 +1077,12 @@ body.nav-open{ overflow:hidden }
 .hours tr.is-today td{ color:var(--txt); font-weight:600 }
 
 .find__map{ min-height:340px }
+/* Дві карти — по одній на філію. Кожна вдвічі нижча, разом вони
+   займають ту саму висоту, що раніше одна. */
+.find__map--two{ display:grid; grid-template-rows:1fr 1fr; gap:16px }
+.find__map--two .map-load,
+.find__map--two iframe{ min-height:200px }
+.map-load small b{ color:var(--txt-2) }
 .map-load, .find__map iframe{
   width:100%; height:100%; min-height:340px;
   border:1px solid var(--line); border-radius:var(--r); display:block;

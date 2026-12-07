@@ -362,21 +362,27 @@
   }
   paintDates();
 
-  /* ── 5. Карта вантажиться тільки на клік ───────────────── */
-  var mapBtn = $("#map-load");
-  if (mapBtn) {
-    mapBtn.addEventListener("click", function () {
+  /* ── 5. Карти вантажаться тільки на клік ───────────────
+     Кнопок стільки, скільки філій. Адресу бере з `data-q` у
+     розмітці — раніше вона була вшита сюди, тобто жила у двох
+     місцях одночасно, і при переїзді одне з них лишилось би старим.
+
+     🔴 Карта не вантажиться сама: це сторонній кадр від Google, він
+     тягне куки. Банер згоди його не покриває саме тому, що людина
+     натискає свідомо. */
+  $$(".map-load").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var q = btn.getAttribute("data-q");
+      if (!q) return;
       var f = document.createElement("iframe");
-      f.src = "https://www.google.com/maps?q=" +
-        encodeURIComponent("12 Arun Business Park, Bognor Regis, PO22 9SX") +
-        "&output=embed";
+      f.src = "https://www.google.com/maps?q=" + encodeURIComponent(q) + "&output=embed";
       f.loading = "lazy";
-      f.title = "T&K Performance on the map";
+      f.title = "T&K Performance on the map - " + q;
       f.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
       f.style.border = "0";
-      mapBtn.replaceWith(f);
+      btn.replaceWith(f);
     });
-  }
+  });
 
   /* ── 6. Форма заявки ───────────────────────────────────── */
   var form = $("#book-form");

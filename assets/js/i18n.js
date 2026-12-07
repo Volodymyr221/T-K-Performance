@@ -22,7 +22,7 @@ window.I18N = {
     "nav.find": "Find us",
     "nav.book": "Book a callback",
 
-    "hero.eyebrow": "Bognor Regis · West Sussex",
+    "hero.eyebrow": "Bognor Regis · Bristol",
     "hero.t1": "BMW engines,",
     "hero.t2": "rebuilt here.",
     "hero.t3": "Not sent away.",
@@ -185,7 +185,7 @@ window.I18N = {
     "f.offline": "The form is not connected yet. Please call us on +44 7522 018523.",
 
     "fu.h": "Find us",
-    "fu.addr": "Address",
+    "fu.addr": "Addresses",
     "fu.dir": "Get directions",
     "fu.hrs": "Opening hours",
     "fu.mf": "Monday – Friday",
@@ -196,7 +196,7 @@ window.I18N = {
     "fu.open": "Open now",
     "fu.shut": "Closed now",
 
-    "ft.tag": "BMW specialists · Bognor Regis, West Sussex"
+    "ft.tag": "BMW specialists · Bognor Regis & Bristol"
   },
 
   uk: {
@@ -216,7 +216,7 @@ window.I18N = {
     "nav.find": "Як нас знайти",
     "nav.book": "Замовити дзвінок",
 
-    "hero.eyebrow": "Богнор-Реджис · Західний Сассекс",
+    "hero.eyebrow": "Богнор-Реджис · Бристоль",
     "hero.t1": "Двигуни BMW",
     "hero.t2": "перебираємо самі.",
     "hero.t3": "Нікуди не возимо.",
@@ -379,7 +379,7 @@ window.I18N = {
     "f.offline": "Форму ще не підключено. Зателефонуйте, будь ласка: +44 7522 018523.",
 
     "fu.h": "Як нас знайти",
-    "fu.addr": "Адреса",
+    "fu.addr": "Адреси",
     "fu.dir": "Прокласти маршрут",
     "fu.hrs": "Години роботи",
     "fu.mf": "Понеділок – Пʼятниця",
@@ -390,7 +390,7 @@ window.I18N = {
     "fu.open": "Зараз відчинено",
     "fu.shut": "Зараз зачинено",
 
-    "ft.tag": "Спеціалісти з BMW · Богнор-Реджис, Західний Сассекс"
+    "ft.tag": "Спеціалісти з BMW · Богнор-Реджис і Бристоль"
   },
 
   pl: {
@@ -410,7 +410,7 @@ window.I18N = {
     "nav.find": "Dojazd",
     "nav.book": "Zamów rozmowę",
 
-    "hero.eyebrow": "Bognor Regis · West Sussex",
+    "hero.eyebrow": "Bognor Regis · Bristol",
     "hero.t1": "Silniki BMW",
     "hero.t2": "remontujemy u siebie.",
     "hero.t3": "Nie oddajemy na zewnątrz.",
@@ -576,7 +576,7 @@ window.I18N = {
     "f.offline": "Formularz nie jest jeszcze podłączony. Zadzwoń proszę: +44 7522 018523.",
 
     "fu.h": "Jak do nas trafić",
-    "fu.addr": "Adres",
+    "fu.addr": "Adresy",
     "fu.dir": "Wyznacz trasę",
     "fu.hrs": "Godziny otwarcia",
     "fu.mf": "Poniedziałek – Piątek",
@@ -587,7 +587,7 @@ window.I18N = {
     "fu.open": "Teraz otwarte",
     "fu.shut": "Teraz zamknięte",
 
-    "ft.tag": "Specjaliści od BMW · Bognor Regis, West Sussex"
+    "ft.tag": "Specjaliści od BMW · Bognor Regis i Bristol"
   },
 
   ru: {
@@ -607,7 +607,7 @@ window.I18N = {
     "nav.find": "Как нас найти",
     "nav.book": "Заказать звонок",
 
-    "hero.eyebrow": "Богнор-Реджис · Западный Суссекс",
+    "hero.eyebrow": "Богнор-Реджис · Бристоль",
     "hero.t1": "Двигатели BMW",
     "hero.t2": "перебираем сами.",
     "hero.t3": "Никуда не отправляем.",
@@ -773,7 +773,7 @@ window.I18N = {
     "f.offline": "Форма ещё не подключена. Позвоните, пожалуйста: +44 7522 018523.",
 
     "fu.h": "Как нас найти",
-    "fu.addr": "Адрес",
+    "fu.addr": "Адреса",
     "fu.dir": "Проложить маршрут",
     "fu.hrs": "Часы работы",
     "fu.mf": "Понедельник – Пятница",
@@ -784,6 +784,6 @@ window.I18N = {
     "fu.open": "Сейчас открыто",
     "fu.shut": "Сейчас закрыто",
 
-    "ft.tag": "Специалисты по BMW · Богнор-Реджис, Западный Суссекс"
+    "ft.tag": "Специалисты по BMW · Богнор-Реджис и Бристоль"
   }
 };
