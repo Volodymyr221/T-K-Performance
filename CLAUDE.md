@@ -32,7 +32,8 @@
 
 | поле | значення |
 |---|---|
-| адреса | 12 Arun Business Park, **Bognor Regis**, PO22 9SX, United Kingdom |
+| адреса 1 | 12 Arun Business Park, **Bognor Regis**, PO22 9SX, United Kingdom |
+| адреса 2 | 525 Stapleton Road, **Bristol**, BS5 6PE, United Kingdom |
 | телефон | +44 7522 018523 |
 | Instagram | [@t.k.performance](https://instagram.com/t.k.performance) |
 | години | Пн-Пт **09:00–18:00** · Сб-Нд **09:00–17:00** |
